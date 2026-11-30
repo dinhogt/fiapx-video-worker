@@ -34,7 +34,6 @@ describe('S3ZipObjectUploader', () => {
       },
     });
 
-
     await handle.done();
     expect(done).toHaveBeenCalled();
     await handle.abort();

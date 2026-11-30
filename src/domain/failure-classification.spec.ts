@@ -13,10 +13,7 @@ describe('failure-classification (F4.6 / B3)', () => {
     FAILURE_CODES.VIDEO_TOO_LONG,
     FAILURE_CODES.NO_FRAMES,
   ];
-  const transient: FailureCode[] = [
-    FAILURE_CODES.TIMEOUT,
-    FAILURE_CODES.PROCESSING_ERROR,
-  ];
+  const transient: FailureCode[] = [FAILURE_CODES.TIMEOUT, FAILURE_CODES.PROCESSING_ERROR];
 
   it.each(permanent)('marks %s as permanent', (code) => {
     expect(isPermanentFailure(code)).toBe(true);
@@ -30,11 +27,8 @@ describe('failure-classification (F4.6 / B3)', () => {
     expect(decideFailureAction(code, 2)).toBe('retry');
   });
 
-  it.each(transient)(
-    'fails and acks %s on receiveCount ≥ MAX_RECEIVE_ATTEMPTS',
-    (code) => {
-      expect(decideFailureAction(code, MAX_RECEIVE_ATTEMPTS)).toBe('fail_and_ack');
-      expect(decideFailureAction(code, MAX_RECEIVE_ATTEMPTS + 1)).toBe('fail_and_ack');
-    },
-  );
+  it.each(transient)('fails and acks %s on receiveCount ≥ MAX_RECEIVE_ATTEMPTS', (code) => {
+    expect(decideFailureAction(code, MAX_RECEIVE_ATTEMPTS)).toBe('fail_and_ack');
+    expect(decideFailureAction(code, MAX_RECEIVE_ATTEMPTS + 1)).toBe('fail_and_ack');
+  });
 });

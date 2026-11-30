@@ -30,11 +30,7 @@ export class DefaultVideoProcessingPipeline implements VideoProcessingPipeline {
 
   async process(message: VideoProcessMessage): Promise<PipelineResult> {
     const extension = extensionFromKey(message.payload.inputKey);
-    const paths = buildWorkPaths(
-      this.deps.workRoot,
-      message.payload.videoId,
-      extension,
-    );
+    const paths = buildWorkPaths(this.deps.workRoot, message.payload.videoId, extension);
     const started = Date.now();
 
     try {

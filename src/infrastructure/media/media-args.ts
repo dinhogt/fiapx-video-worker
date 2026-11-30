@@ -57,7 +57,11 @@ export function buildFfmpegWindowArgs(input: FfmpegWindowArgsInput): string[] {
 }
 
 /** Workdir paths keyed by videoId — never by user-controlled fileName. */
-export function buildWorkPaths(workRoot: string, videoId: string, extension: string): {
+export function buildWorkPaths(
+  workRoot: string,
+  videoId: string,
+  extension: string,
+): {
   workDir: string;
   inputPath: string;
   framesDir: string;

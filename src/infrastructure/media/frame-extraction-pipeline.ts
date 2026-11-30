@@ -49,10 +49,7 @@ export type FrameExtractionInput = {
 
 const FRAME_NAME = /^frame_\d{5}\.png$/;
 
-function fail(
-  code: FrameExtractionFailure['code'],
-  peakWorkBytes: number,
-): FrameExtractionFailure {
+function fail(code: FrameExtractionFailure['code'], peakWorkBytes: number): FrameExtractionFailure {
   return {
     ok: false,
     code,
@@ -135,11 +132,7 @@ export async function extractFramesToZip(
   let processingFailed = false;
 
   try {
-    const windows = planExtractionWindows(
-      input.durationSeconds,
-      input.fps,
-      windowSeconds,
-    );
+    const windows = planExtractionWindows(input.durationSeconds, input.fps, windowSeconds);
 
     for (const window of windows) {
       const args = buildFfmpegWindowArgs({

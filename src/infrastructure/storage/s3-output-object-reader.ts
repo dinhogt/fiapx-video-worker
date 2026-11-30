@@ -1,8 +1,5 @@
 import { HeadObjectCommand, S3Client } from '@aws-sdk/client-s3';
-import type {
-  OutputObjectHead,
-  OutputObjectReader,
-} from '../../domain/ports/output-object-reader';
+import type { OutputObjectHead, OutputObjectReader } from '../../domain/ports/output-object-reader';
 
 export type S3OutputObjectReaderDeps = {
   client: S3Client;

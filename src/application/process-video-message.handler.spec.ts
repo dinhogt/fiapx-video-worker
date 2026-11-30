@@ -200,4 +200,3 @@ describe('ProcessVideoMessageHandler (F4.6)', () => {
     expect(publisher.publishProcessing).not.toHaveBeenCalled();
   });
 });
-

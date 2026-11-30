@@ -1,8 +1,4 @@
-import {
-  DeleteObjectCommand,
-  GetObjectCommand,
-  S3Client,
-} from '@aws-sdk/client-s3';
+import { DeleteObjectCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { createWriteStream } from 'node:fs';
 import { mkdir } from 'node:fs/promises';
 import * as path from 'node:path';
@@ -44,8 +40,6 @@ export class S3InputObjectStore implements InputObjectStore {
   }
 
   async deleteObject(input: { bucket: string; key: string }): Promise<void> {
-    await this.deps.client.send(
-      new DeleteObjectCommand({ Bucket: input.bucket, Key: input.key }),
-    );
+    await this.deps.client.send(new DeleteObjectCommand({ Bucket: input.bucket, Key: input.key }));
   }
 }

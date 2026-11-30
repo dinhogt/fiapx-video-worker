@@ -27,12 +27,12 @@ function makeFakeChild(overrides?: {
   stderr?: ReturnType<typeof makeStream> | null;
 }): { child: ChildProcessWithoutNullStreams; kill: jest.Mock } {
   const child = new EventEmitter() as ChildProcessWithoutNullStreams;
-  child.stdout = (overrides && 'stdout' in overrides
-    ? overrides.stdout
-    : makeStream()) as ChildProcessWithoutNullStreams['stdout'];
-  child.stderr = (overrides && 'stderr' in overrides
-    ? overrides.stderr
-    : makeStream()) as ChildProcessWithoutNullStreams['stderr'];
+  child.stdout = (
+    overrides && 'stdout' in overrides ? overrides.stdout : makeStream()
+  ) as ChildProcessWithoutNullStreams['stdout'];
+  child.stderr = (
+    overrides && 'stderr' in overrides ? overrides.stderr : makeStream()
+  ) as ChildProcessWithoutNullStreams['stderr'];
   const kill = jest.fn(() => true);
   child.kill = kill;
   return { child, kill };
@@ -41,9 +41,8 @@ function makeFakeChild(overrides?: {
 describe('runProcess (F4.2 / ADR-014)', () => {
   afterEach(() => {
     mockedSpawn.mockReset();
-    mockedSpawn.mockImplementation(
-      (...args: Parameters<typeof spawn>) =>
-        jest.requireActual<typeof import('node:child_process')>('node:child_process').spawn(...args),
+    mockedSpawn.mockImplementation((...args: Parameters<typeof spawn>) =>
+      jest.requireActual<typeof import('node:child_process')>('node:child_process').spawn(...args),
     );
   });
 
@@ -76,11 +75,9 @@ describe('runProcess (F4.2 / ADR-014)', () => {
 
   it('TIMEOUT + SIGKILL kills a long-running process', async () => {
     const started = Date.now();
-    const result = await runProcess(
-      process.execPath,
-      ['-e', 'setInterval(() => {}, 1000)'],
-      { timeoutMs: 200 },
-    );
+    const result = await runProcess(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
+      timeoutMs: 200,
+    });
     const elapsed = Date.now() - started;
 
     expect(result.ok).toBe(false);

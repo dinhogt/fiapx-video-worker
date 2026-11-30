@@ -45,9 +45,10 @@ export class ProcessVideoMessageHandler implements ProcessMessageHandler {
     }
 
     const message = parsed.data;
-    const receiveCount = Number.isFinite(input.receiveCount) && input.receiveCount > 0
-      ? Math.trunc(input.receiveCount)
-      : 1;
+    const receiveCount =
+      Number.isFinite(input.receiveCount) && input.receiveCount > 0
+        ? Math.trunc(input.receiveCount)
+        : 1;
 
     const idempotent = await republishProcessedIfExists(
       {

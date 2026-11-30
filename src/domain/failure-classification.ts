@@ -23,10 +23,7 @@ export type FailureAction = 'fail_and_ack' | 'retry';
 /**
  * B3: permanent → fail immediately; transient retries until receiveCount ≥ 3.
  */
-export function decideFailureAction(
-  code: FailureCode,
-  receiveCount: number,
-): FailureAction {
+export function decideFailureAction(code: FailureCode, receiveCount: number): FailureAction {
   if (isPermanentFailure(code)) {
     return 'fail_and_ack';
   }

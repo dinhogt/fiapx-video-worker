@@ -1,16 +1,9 @@
-import {
-  DeleteMessageCommand,
-  ReceiveMessageCommand,
-  SQSClient,
-} from '@aws-sdk/client-sqs';
+import { DeleteMessageCommand, ReceiveMessageCommand, SQSClient } from '@aws-sdk/client-sqs';
 import { Inject, Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import type { ProcessMessageHandler } from '../../domain/ports/process-message-handler';
 import type { WorkerEnv } from '../config/env';
 import { APP_ENV_CONFIG, PROCESS_MESSAGE_HANDLER } from '../config/tokens';
-import {
-  VisibilityHeartbeat,
-  VISIBILITY_TIMEOUT_SECONDS,
-} from './visibility-heartbeat';
+import { VisibilityHeartbeat, VISIBILITY_TIMEOUT_SECONDS } from './visibility-heartbeat';
 
 /** D34 / B5: one message per poll, long-poll 20 s. */
 const MAX_MESSAGES = 1;
@@ -79,11 +72,7 @@ export class VideoProcessConsumerService implements OnModuleInit, OnModuleDestro
   }
 
   /** Exposed for unit tests: process a body with heartbeat + delete semantics. */
-  async processMessage(
-    body: string,
-    receiptHandle: string,
-    receiveCount = 1,
-  ): Promise<void> {
+  async processMessage(body: string, receiptHandle: string, receiveCount = 1): Promise<void> {
     const job = this.runJob(body, receiptHandle, receiveCount);
     this.inFlight = job.catch(() => undefined);
     await job;
@@ -95,24 +84,15 @@ export class VideoProcessConsumerService implements OnModuleInit, OnModuleDestro
         await this.pollOnce();
       } catch (error: unknown) {
         this.logger.warn(
-          `Process consumer poll failed: ${
-            error instanceof Error ? error.message : String(error)
-          }`,
+          `Process consumer poll failed: ${error instanceof Error ? error.message : String(error)}`,
         );
         await sleep(1_000);
       }
     }
   }
 
-  private async runJob(
-    body: string,
-    receiptHandle: string,
-    receiveCount: number,
-  ): Promise<void> {
-    const heartbeat = new VisibilityHeartbeat(
-      this.client,
-      this.env.VIDEO_PROCESS_QUEUE_URL,
-    );
+  private async runJob(body: string, receiptHandle: string, receiveCount: number): Promise<void> {
+    const heartbeat = new VisibilityHeartbeat(this.client, this.env.VIDEO_PROCESS_QUEUE_URL);
     heartbeat.start(receiptHandle);
     try {
       await this.handler.handle({ body, receiveCount });

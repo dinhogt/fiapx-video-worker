@@ -1,13 +1,9 @@
 import type { VideoProcessMessage } from '@dinhogt/fiapx-contracts';
-import {
-  OUTPUT_OBJECT_META,
-  type OutputObjectReader,
-} from '../domain/ports/output-object-reader';
+import { OUTPUT_OBJECT_META, type OutputObjectReader } from '../domain/ports/output-object-reader';
 import type { VideoEventsPublisher } from '../domain/ports/video-events-publisher';
 
 export type RepublishResult =
-  | { status: 'missing' }
-  | { status: 'republished'; frameCount: number; zipSizeBytes: number };
+  { status: 'missing' } | { status: 'republished'; frameCount: number; zipSizeBytes: number };
 
 export type RepublishProcessedIfExistsDeps = {
   reader: OutputObjectReader;
@@ -29,16 +25,9 @@ export async function republishProcessedIfExists(
     return { status: 'missing' };
   }
 
-  const frameCount = parsePositiveInt(
-    head.metadata[OUTPUT_OBJECT_META.FRAME_COUNT],
-    0,
-  );
-  const durationMs = parsePositiveInt(
-    head.metadata[OUTPUT_OBJECT_META.DURATION_MS],
-    0,
-  );
-  const completedAt =
-    head.metadata[OUTPUT_OBJECT_META.COMPLETED_AT] ?? new Date().toISOString();
+  const frameCount = parsePositiveInt(head.metadata[OUTPUT_OBJECT_META.FRAME_COUNT], 0);
+  const durationMs = parsePositiveInt(head.metadata[OUTPUT_OBJECT_META.DURATION_MS], 0);
+  const completedAt = head.metadata[OUTPUT_OBJECT_META.COMPLETED_AT] ?? new Date().toISOString();
   const userId = head.metadata[OUTPUT_OBJECT_META.USER_ID] ?? message.payload.userId;
 
   await deps.publisher.publishProcessed({

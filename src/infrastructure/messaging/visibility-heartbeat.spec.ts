@@ -1,8 +1,5 @@
 import { ChangeMessageVisibilityCommand } from '@aws-sdk/client-sqs';
-import {
-  VisibilityHeartbeat,
-  VISIBILITY_TIMEOUT_SECONDS,
-} from './visibility-heartbeat';
+import { VisibilityHeartbeat, VISIBILITY_TIMEOUT_SECONDS } from './visibility-heartbeat';
 
 const send = jest.fn();
 
@@ -26,11 +23,7 @@ describe('VisibilityHeartbeat', () => {
 
   it('extends visibility every interval', async () => {
     const client = { send } as never;
-    const heartbeat = new VisibilityHeartbeat(
-      client,
-      'http://localhost/queue',
-      60_000,
-    );
+    const heartbeat = new VisibilityHeartbeat(client, 'http://localhost/queue', 60_000);
     heartbeat.start('rh-1');
 
     await jest.advanceTimersByTimeAsync(60_000);

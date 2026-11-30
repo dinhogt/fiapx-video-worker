@@ -37,24 +37,16 @@ export class SqsQueueMetricsService {
     ]);
   }
 
-  private async refreshQueue(
-    queueUrl: string,
-    kind: 'process' | 'dlq',
-  ): Promise<void> {
+  private async refreshQueue(queueUrl: string, kind: 'process' | 'dlq'): Promise<void> {
     try {
       const result = await this.client.send(
         new GetQueueAttributesCommand({
           QueueUrl: queueUrl,
-          AttributeNames: [
-            'ApproximateNumberOfMessages',
-            'ApproximateNumberOfMessagesNotVisible',
-          ],
+          AttributeNames: ['ApproximateNumberOfMessages', 'ApproximateNumberOfMessagesNotVisible'],
         }),
       );
       const visible = Number(result.Attributes?.ApproximateNumberOfMessages ?? '0');
-      const notVisible = Number(
-        result.Attributes?.ApproximateNumberOfMessagesNotVisible ?? '0',
-      );
+      const notVisible = Number(result.Attributes?.ApproximateNumberOfMessagesNotVisible ?? '0');
       const safeVisible = Number.isFinite(visible) ? visible : 0;
       const safeNotVisible = Number.isFinite(notVisible) ? notVisible : 0;
 

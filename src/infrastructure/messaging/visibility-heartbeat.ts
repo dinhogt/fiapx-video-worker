@@ -1,7 +1,4 @@
-import {
-  ChangeMessageVisibilityCommand,
-  type SQSClient,
-} from '@aws-sdk/client-sqs';
+import { ChangeMessageVisibilityCommand, type SQSClient } from '@aws-sdk/client-sqs';
 import { Logger } from '@nestjs/common';
 
 const HEARTBEAT_INTERVAL_MS = 60_000;
