@@ -13,7 +13,11 @@ export type S3ZipUploaderDeps = {
 export class S3ZipObjectUploader implements ZipObjectUploader {
   constructor(private readonly deps: S3ZipUploaderDeps) {}
 
-  beginUpload(input: { bucket: string; key: string }): ZipUploadHandle {
+  beginUpload(input: {
+    bucket: string;
+    key: string;
+    metadata?: Record<string, string>;
+  }): ZipUploadHandle {
     const body = new PassThrough();
     const upload = new Upload({
       client: this.deps.client,
@@ -22,6 +26,7 @@ export class S3ZipObjectUploader implements ZipObjectUploader {
         Key: input.key,
         Body: body,
         ContentType: 'application/zip',
+        Metadata: input.metadata,
       },
     });
 

@@ -117,6 +117,22 @@ __metadata:
   languageName: node
   linkType: hard
 
+"@aws-sdk/client-sns@npm:^3.1181.0":
+  version: 3.1181.0
+  resolution: "@aws-sdk/client-sns@npm:3.1181.0"
+  dependencies:
+    "@aws-sdk/core": "npm:^3.981.2"
+    "@aws-sdk/credential-provider-node": "npm:^3.972.99"
+    "@aws-sdk/types": "npm:^3.975.1"
+    "@smithy/core": "npm:^3.41.1"
+    "@smithy/fetch-http-handler": "npm:^5.8.1"
+    "@smithy/node-http-handler": "npm:^4.14.2"
+    "@smithy/types": "npm:^4.20.0"
+    tslib: "npm:^2.6.2"
+  checksum: 10c0/8f9a8fedc0390215edc8a7fc9d4c41c664e7ec3a5bdc700c585357d55cefe3cfbff536857162dcb0ae190d4b06bd3d3c985371af561d87051a06e67e3c787e8a
+  languageName: node
+  linkType: hard
+
 "@aws-sdk/client-sqs@npm:^3.901.0":
   version: 3.1175.0
   resolution: "@aws-sdk/client-sqs@npm:3.1175.0"
@@ -951,6 +967,15 @@ __metadata:
   dependencies:
     "@jridgewell/trace-mapping": "npm:0.3.9"
   checksum: 10c0/05c5368c13b662ee4c122c7bfbe5dc0b613416672a829f3e78bc49a357a197e0218d6e74e7c66cfcd04e15a179acab080bd3c69658c9fbefd0e1ccd950a07fc6
+  languageName: node
+  linkType: hard
+
+"@dinhogt/fiapx-contracts@file:../fiapx-video-service/packages/contracts::locator=fiapx-video-worker%40workspace%3A.":
+  version: 1.0.0
+  resolution: "@dinhogt/fiapx-contracts@file:../fiapx-video-service/packages/contracts#../fiapx-video-service/packages/contracts::hash=c9f528&locator=fiapx-video-worker%40workspace%3A."
+  dependencies:
+    zod: "npm:^4.6.7"
+  checksum: 10c0/62a12f8d8b1c1bd1be918f20069ea9483a0e383412dee66cca53104e45dc1bca310462f09af11ff973d0e37269beb7b1b8f8392ba75c1163ed36e289dbe25acb
   languageName: node
   linkType: hard
 
@@ -5463,8 +5488,10 @@ __metadata:
   resolution: "fiapx-video-worker@workspace:."
   dependencies:
     "@aws-sdk/client-s3": "npm:^3.1181.0"
+    "@aws-sdk/client-sns": "npm:^3.1181.0"
     "@aws-sdk/client-sqs": "npm:^3.901.0"
     "@aws-sdk/lib-storage": "npm:^3.1181.0"
+    "@dinhogt/fiapx-contracts": "file:../fiapx-video-service/packages/contracts"
     "@eslint/js": "npm:^9.39.1"
     "@nestjs/cli": "npm:^11.0.10"
     "@nestjs/common": "npm:^11.1.6"
@@ -9362,5 +9389,12 @@ __metadata:
   version: 3.25.76
   resolution: "zod@npm:3.25.76"
   checksum: 10c0/5718ec35e3c40b600316c5b4c5e4976f7fee68151bc8f8d90ec18a469be9571f072e1bbaace10f1e85cf8892ea12d90821b200e980ab46916a6166a4260a983c
+  languageName: node
+  linkType: hard
+
+"zod@npm:^4.6.7":
+  version: 4.6.7
+  resolution: "zod@npm:4.6.7"
+  checksum: 10c0/4ce2eb14034317b7254e347ca37b5ad591cf8333147030cf05b9b5d31692d45073f7f2747aa50cf8c6b29012194d2b22978cecc89969cf34a0d18e89d0ee7d7b
   languageName: node
   linkType: hard

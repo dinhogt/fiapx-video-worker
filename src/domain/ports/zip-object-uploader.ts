@@ -12,6 +12,13 @@ export type ZipUploadHandle = {
 /**
  * Port for streaming a zip object to durable storage (S3 multipart in prod).
  */
+export type ZipUploadRequest = {
+  bucket: string;
+  key: string;
+  /** S3 user metadata (e.g. framecount, durationms) for idempotent republish. */
+  metadata?: Record<string, string>;
+};
+
 export interface ZipObjectUploader {
-  beginUpload(input: { bucket: string; key: string }): ZipUploadHandle;
+  beginUpload(input: ZipUploadRequest): ZipUploadHandle;
 }

@@ -30,8 +30,10 @@ describe('S3ZipObjectUploader', () => {
         Key: 'output/v/frames.zip',
         Body: handle.body,
         ContentType: 'application/zip',
+        Metadata: undefined,
       },
     });
+
 
     await handle.done();
     expect(done).toHaveBeenCalled();
