@@ -36,6 +36,7 @@ function makeEnv(overrides: Partial<WorkerEnv> = {}): WorkerEnv {
     AWS_ACCESS_KEY_ID: 'test',
     AWS_SECRET_ACCESS_KEY: 'test',
     VIDEO_PROCESS_QUEUE_URL: 'http://localhost:4566/000000000000/fiapx-local-video-process',
+    VIDEO_PROCESS_DLQ_URL: 'http://localhost:4566/000000000000/fiapx-local-video-process-dlq',
     ...overrides,
   } as WorkerEnv;
 }

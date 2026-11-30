@@ -9,12 +9,14 @@ import type {
 import type { OutputObjectReader } from '../domain/ports/output-object-reader';
 import type { VideoEventsPublisher } from '../domain/ports/video-events-publisher';
 import type { VideoProcessingPipeline } from '../domain/ports/video-processing-pipeline';
+import type { WorkerMetrics } from '../domain/ports/worker-metrics';
 import { republishProcessedIfExists } from './republish-processed-if-exists';
 
 export type ProcessVideoMessageHandlerDeps = {
   reader: OutputObjectReader;
   publisher: VideoEventsPublisher;
   pipeline: VideoProcessingPipeline;
+  metrics?: WorkerMetrics;
   bucket: string;
 };
 
@@ -76,6 +78,9 @@ export class ProcessVideoMessageHandler implements ProcessMessageHandler {
     const pipelineStarted = Date.now();
     const result = await this.deps.pipeline.process(message);
     if (result.ok) {
+      const elapsedSeconds = (Date.now() - pipelineStarted) / 1000;
+      this.deps.metrics?.recordProcessingDuration(elapsedSeconds);
+      this.deps.metrics?.recordFramesExtracted(result.frameCount);
       await this.deps.publisher.publishProcessed({
         videoId: message.payload.videoId,
         userId: message.payload.userId,

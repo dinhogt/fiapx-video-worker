@@ -61,9 +61,11 @@ describe('ProcessVideoMessageHandler (F4.6)', () => {
     expect(publisher.publishFailed).not.toHaveBeenCalled();
   });
 
-  it('success path: processing → pipeline → processed', async () => {
+  it('success path: processing → pipeline → processed + metrics', async () => {
     const reader: OutputObjectReader = { head: jest.fn().mockResolvedValue(null) };
     const publisher = makePublisher();
+    const recordProcessingDuration = jest.fn();
+    const recordFramesExtracted = jest.fn();
     const pipeline: VideoProcessingPipeline = {
       process: jest.fn().mockResolvedValue({
         ok: true,
@@ -78,6 +80,7 @@ describe('ProcessVideoMessageHandler (F4.6)', () => {
       reader,
       publisher,
       pipeline,
+      metrics: { recordProcessingDuration, recordFramesExtracted },
       bucket: 'bucket',
     }).handle({ body: JSON.stringify(processEnvelope), receiveCount: 1 });
 
@@ -87,6 +90,8 @@ describe('ProcessVideoMessageHandler (F4.6)', () => {
     expect(publisher.publishProcessed).toHaveBeenCalledWith(
       expect.objectContaining({ frameCount: 5 }),
     );
+    expect(recordFramesExtracted).toHaveBeenCalledWith(5);
+    expect(recordProcessingDuration).toHaveBeenCalled();
     expect(publisher.publishFailed).not.toHaveBeenCalled();
   });
 

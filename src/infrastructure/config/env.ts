@@ -22,6 +22,7 @@ export const workerEnvSchema = z.object({
   TRUST_GATEWAY_IP: booleanFromEnv,
   S3_BUCKET: z.string().min(1),
   VIDEO_PROCESS_QUEUE_URL: z.string().url(),
+  VIDEO_PROCESS_DLQ_URL: z.string().url(),
   VIDEO_EVENTS_TOPIC_ARN: z.string().min(1),
   WORKER_CONCURRENCY: z.coerce.number().int().positive().default(1),
   MAX_FRAMES: z.coerce.number().int().positive().default(3600),

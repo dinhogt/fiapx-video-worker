@@ -14,6 +14,7 @@ const validEnv: NodeJS.ProcessEnv = {
   TRUST_GATEWAY_IP: 'false',
   S3_BUCKET: 'fiapx-local-videos',
   VIDEO_PROCESS_QUEUE_URL: 'http://localhost:4566/000000000000/fiapx-local-video-process',
+  VIDEO_PROCESS_DLQ_URL: 'http://localhost:4566/000000000000/fiapx-local-video-process-dlq',
   VIDEO_EVENTS_TOPIC_ARN: 'arn:aws:sns:us-east-1:000000000000:fiapx-local-video-events',
   WORKER_CONCURRENCY: '1',
   MAX_FRAMES: '3600',

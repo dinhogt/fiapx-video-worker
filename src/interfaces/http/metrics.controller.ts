@@ -1,14 +1,15 @@
 import { Controller, Get, Header } from '@nestjs/common';
-import { collectDefaultMetrics, Registry } from 'prom-client';
-
-const registry = new Registry();
-collectDefaultMetrics({ register: registry });
+import { SqsQueueMetricsService } from '../../infrastructure/metrics/sqs-queue-metrics.service';
+import { metricsRegistry } from '../../infrastructure/metrics/registry';
 
 @Controller()
 export class MetricsController {
+  constructor(private readonly queueMetrics: SqsQueueMetricsService) {}
+
   @Get('metrics')
-  @Header('Content-Type', registry.contentType)
+  @Header('Content-Type', metricsRegistry.contentType)
   async metrics(): Promise<string> {
-    return registry.metrics();
+    await this.queueMetrics.refresh();
+    return metricsRegistry.metrics();
   }
 }

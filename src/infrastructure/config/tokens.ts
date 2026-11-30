@@ -5,5 +5,6 @@ export const VIDEO_EVENTS_PUBLISHER = Symbol('VIDEO_EVENTS_PUBLISHER');
 export const VIDEO_PROCESSING_PIPELINE = Symbol('VIDEO_PROCESSING_PIPELINE');
 export const INPUT_OBJECT_STORE = Symbol('INPUT_OBJECT_STORE');
 export const ZIP_OBJECT_UPLOADER = Symbol('ZIP_OBJECT_UPLOADER');
+export const WORKER_METRICS = Symbol('WORKER_METRICS');
 export const S3_CLIENT = Symbol('S3_CLIENT');
 export const SNS_CLIENT = Symbol('SNS_CLIENT');

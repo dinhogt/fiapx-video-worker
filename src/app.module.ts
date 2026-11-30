@@ -8,6 +8,7 @@ import type { InputObjectStore } from './domain/ports/input-object-store';
 import type { OutputObjectReader } from './domain/ports/output-object-reader';
 import type { VideoEventsPublisher } from './domain/ports/video-events-publisher';
 import type { VideoProcessingPipeline } from './domain/ports/video-processing-pipeline';
+import type { WorkerMetrics } from './domain/ports/worker-metrics';
 import type { ZipObjectUploader } from './domain/ports/zip-object-uploader';
 import type { WorkerEnv } from './infrastructure/config/env';
 import {
@@ -19,10 +20,13 @@ import {
   SNS_CLIENT,
   VIDEO_EVENTS_PUBLISHER,
   VIDEO_PROCESSING_PIPELINE,
+  WORKER_METRICS,
   ZIP_OBJECT_UPLOADER,
 } from './infrastructure/config/tokens';
 import { HealthService } from './infrastructure/health/health.service';
 import { DefaultVideoProcessingPipeline } from './infrastructure/media/default-video-processing-pipeline';
+import { PromWorkerMetrics } from './infrastructure/metrics/prom-worker-metrics';
+import { SqsQueueMetricsService } from './infrastructure/metrics/sqs-queue-metrics.service';
 import { SnsVideoEventsPublisher } from './infrastructure/messaging/sns-video-events-publisher';
 import { VideoProcessConsumerService } from './infrastructure/messaging/video-process-consumer.service';
 import { pinoRedactPaths } from './infrastructure/observability/redact';
@@ -83,6 +87,8 @@ export class AppModule implements NestModule {
         { provide: APP_ENV_CONFIG, useValue: env },
         { provide: S3_CLIENT, useValue: new S3Client(aws) },
         { provide: SNS_CLIENT, useValue: new SNSClient(aws) },
+        { provide: WORKER_METRICS, useClass: PromWorkerMetrics },
+        SqsQueueMetricsService,
         {
           provide: OUTPUT_OBJECT_READER,
           useFactory: (client: S3Client) => new S3OutputObjectReader({ client }),
@@ -126,14 +132,21 @@ export class AppModule implements NestModule {
             reader: OutputObjectReader,
             publisher: VideoEventsPublisher,
             pipeline: VideoProcessingPipeline,
+            metrics: WorkerMetrics,
           ) =>
             new ProcessVideoMessageHandler({
               reader,
               publisher,
               pipeline,
+              metrics,
               bucket: env.S3_BUCKET,
             }),
-          inject: [OUTPUT_OBJECT_READER, VIDEO_EVENTS_PUBLISHER, VIDEO_PROCESSING_PIPELINE],
+          inject: [
+            OUTPUT_OBJECT_READER,
+            VIDEO_EVENTS_PUBLISHER,
+            VIDEO_PROCESSING_PIPELINE,
+            WORKER_METRICS,
+          ],
         },
         HealthService,
         VideoProcessConsumerService,
