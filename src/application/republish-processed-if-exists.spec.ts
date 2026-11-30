@@ -24,7 +24,11 @@ describe('republishProcessedIfExists (F4.5 / ADR-004 / AC-31)', () => {
     const head = jest.fn().mockResolvedValue(null);
     const publishProcessed = jest.fn();
     const reader: OutputObjectReader = { head };
-    const publisher: VideoEventsPublisher = { publishProcessed };
+    const publisher = {
+      publishProcessing: jest.fn(),
+      publishProcessed,
+      publishFailed: jest.fn(),
+    } satisfies VideoEventsPublisher;
 
     const result = await republishProcessedIfExists(
       { reader, publisher, bucket: 'fiapx' },
@@ -47,7 +51,11 @@ describe('republishProcessedIfExists (F4.5 / ADR-004 / AC-31)', () => {
     });
     const publishProcessed = jest.fn().mockResolvedValue(undefined);
     const reader: OutputObjectReader = { head };
-    const publisher: VideoEventsPublisher = { publishProcessed };
+    const publisher = {
+      publishProcessing: jest.fn(),
+      publishProcessed,
+      publishFailed: jest.fn(),
+    } satisfies VideoEventsPublisher;
 
     const result = await republishProcessedIfExists(
       { reader, publisher, bucket: 'fiapx' },

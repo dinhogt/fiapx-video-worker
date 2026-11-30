@@ -4,22 +4,31 @@ import { DynamicModule, MiddlewareConsumer, Module, NestModule } from '@nestjs/c
 import { LoggerModule } from 'nestjs-pino';
 import type { IncomingMessage } from 'node:http';
 import { ProcessVideoMessageHandler } from './application/process-video-message.handler';
+import type { InputObjectStore } from './domain/ports/input-object-store';
 import type { OutputObjectReader } from './domain/ports/output-object-reader';
 import type { VideoEventsPublisher } from './domain/ports/video-events-publisher';
+import type { VideoProcessingPipeline } from './domain/ports/video-processing-pipeline';
+import type { ZipObjectUploader } from './domain/ports/zip-object-uploader';
 import type { WorkerEnv } from './infrastructure/config/env';
 import {
   APP_ENV_CONFIG,
+  INPUT_OBJECT_STORE,
   OUTPUT_OBJECT_READER,
   PROCESS_MESSAGE_HANDLER,
   S3_CLIENT,
   SNS_CLIENT,
   VIDEO_EVENTS_PUBLISHER,
+  VIDEO_PROCESSING_PIPELINE,
+  ZIP_OBJECT_UPLOADER,
 } from './infrastructure/config/tokens';
 import { HealthService } from './infrastructure/health/health.service';
+import { DefaultVideoProcessingPipeline } from './infrastructure/media/default-video-processing-pipeline';
 import { SnsVideoEventsPublisher } from './infrastructure/messaging/sns-video-events-publisher';
 import { VideoProcessConsumerService } from './infrastructure/messaging/video-process-consumer.service';
 import { pinoRedactPaths } from './infrastructure/observability/redact';
+import { S3InputObjectStore } from './infrastructure/storage/s3-input-object-store';
 import { S3OutputObjectReader } from './infrastructure/storage/s3-output-object-reader';
+import { S3ZipObjectUploader } from './infrastructure/storage/s3-zip-uploader';
 import {
   CORRELATION_HEADER,
   CorrelationMiddleware,
@@ -80,6 +89,16 @@ export class AppModule implements NestModule {
           inject: [S3_CLIENT],
         },
         {
+          provide: INPUT_OBJECT_STORE,
+          useFactory: (client: S3Client) => new S3InputObjectStore({ client }),
+          inject: [S3_CLIENT],
+        },
+        {
+          provide: ZIP_OBJECT_UPLOADER,
+          useFactory: (client: S3Client) => new S3ZipObjectUploader({ client }),
+          inject: [S3_CLIENT],
+        },
+        {
           provide: VIDEO_EVENTS_PUBLISHER,
           useFactory: (client: SNSClient) =>
             new SnsVideoEventsPublisher({
@@ -89,14 +108,32 @@ export class AppModule implements NestModule {
           inject: [SNS_CLIENT],
         },
         {
+          provide: VIDEO_PROCESSING_PIPELINE,
+          useFactory: (inputStore: InputObjectStore, zipUploader: ZipObjectUploader) =>
+            new DefaultVideoProcessingPipeline({
+              bucket: env.S3_BUCKET,
+              workRoot: env.WORK_ROOT,
+              maxFrames: env.MAX_FRAMES,
+              processTimeoutMs: env.PROCESS_TIMEOUT_MS,
+              inputStore,
+              zipUploader,
+            }),
+          inject: [INPUT_OBJECT_STORE, ZIP_OBJECT_UPLOADER],
+        },
+        {
           provide: PROCESS_MESSAGE_HANDLER,
-          useFactory: (reader: OutputObjectReader, publisher: VideoEventsPublisher) =>
+          useFactory: (
+            reader: OutputObjectReader,
+            publisher: VideoEventsPublisher,
+            pipeline: VideoProcessingPipeline,
+          ) =>
             new ProcessVideoMessageHandler({
               reader,
               publisher,
+              pipeline,
               bucket: env.S3_BUCKET,
             }),
-          inject: [OUTPUT_OBJECT_READER, VIDEO_EVENTS_PUBLISHER],
+          inject: [OUTPUT_OBJECT_READER, VIDEO_EVENTS_PUBLISHER, VIDEO_PROCESSING_PIPELINE],
         },
         HealthService,
         VideoProcessConsumerService,

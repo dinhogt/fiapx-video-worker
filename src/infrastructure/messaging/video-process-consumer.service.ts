@@ -67,18 +67,24 @@ export class VideoProcessConsumerService implements OnModuleInit, OnModuleDestro
         MaxNumberOfMessages: MAX_MESSAGES,
         WaitTimeSeconds: WAIT_TIME_SECONDS,
         VisibilityTimeout: VISIBILITY_TIMEOUT_SECONDS,
+        MessageSystemAttributeNames: ['ApproximateReceiveCount'],
       }),
     );
     const message = received.Messages?.[0];
     if (!message?.Body || !message.ReceiptHandle) {
       return;
     }
-    await this.processMessage(message.Body, message.ReceiptHandle);
+    const receiveCount = parseReceiveCount(message.Attributes?.ApproximateReceiveCount);
+    await this.processMessage(message.Body, message.ReceiptHandle, receiveCount);
   }
 
   /** Exposed for unit tests: process a body with heartbeat + delete semantics. */
-  async processMessage(body: string, receiptHandle: string): Promise<void> {
-    const job = this.runJob(body, receiptHandle);
+  async processMessage(
+    body: string,
+    receiptHandle: string,
+    receiveCount = 1,
+  ): Promise<void> {
+    const job = this.runJob(body, receiptHandle, receiveCount);
     this.inFlight = job.catch(() => undefined);
     await job;
   }
@@ -98,14 +104,18 @@ export class VideoProcessConsumerService implements OnModuleInit, OnModuleDestro
     }
   }
 
-  private async runJob(body: string, receiptHandle: string): Promise<void> {
+  private async runJob(
+    body: string,
+    receiptHandle: string,
+    receiveCount: number,
+  ): Promise<void> {
     const heartbeat = new VisibilityHeartbeat(
       this.client,
       this.env.VIDEO_PROCESS_QUEUE_URL,
     );
     heartbeat.start(receiptHandle);
     try {
-      await this.handler.handle(body);
+      await this.handler.handle({ body, receiveCount });
       await this.client.send(
         new DeleteMessageCommand({
           QueueUrl: this.env.VIDEO_PROCESS_QUEUE_URL,
@@ -123,6 +133,14 @@ export class VideoProcessConsumerService implements OnModuleInit, OnModuleDestro
       heartbeat.stop();
     }
   }
+}
+
+export function parseReceiveCount(raw: string | undefined): number {
+  const value = Number(raw ?? '1');
+  if (!Number.isFinite(value) || value < 1) {
+    return 1;
+  }
+  return Math.trunc(value);
 }
 
 function sleep(ms: number): Promise<void> {

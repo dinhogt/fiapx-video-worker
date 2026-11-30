@@ -26,6 +26,7 @@ export const workerEnvSchema = z.object({
   WORKER_CONCURRENCY: z.coerce.number().int().positive().default(1),
   MAX_FRAMES: z.coerce.number().int().positive().default(3600),
   PROCESS_TIMEOUT_MS: z.coerce.number().int().positive().default(900000),
+  WORK_ROOT: z.string().min(1).default('/work'),
 });
 
 export type WorkerEnv = z.infer<typeof workerEnvSchema>;

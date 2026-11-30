@@ -21,6 +21,7 @@ const env: WorkerEnv = {
   WORKER_CONCURRENCY: 1,
   MAX_FRAMES: 3600,
   PROCESS_TIMEOUT_MS: 900000,
+  WORK_ROOT: '/work',
 };
 
 describe('HealthService', () => {

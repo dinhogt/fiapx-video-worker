@@ -34,6 +34,8 @@ export type FrameExtractionInput = {
   bucket: string;
   outputKey: string;
   uploader: ZipObjectUploader;
+  /** Optional S3 object metadata for idempotent republish (F4.5). */
+  objectMetadata?: Record<string, string>;
   /** Per-window ffmpeg timeout. */
   ffmpegTimeoutMs: number;
   ffmpegPath?: string;
@@ -117,6 +119,7 @@ export async function extractFramesToZip(
   const upload = input.uploader.beginUpload({
     bucket: input.bucket,
     key: input.outputKey,
+    metadata: input.objectMetadata,
   });
 
   // zlib level 0 + store:true on entries — PNGs are already compressed (B5).
