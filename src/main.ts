@@ -18,6 +18,8 @@ async function bootstrap(): Promise<void> {
   app.useLogger(app.get(Logger));
   app.use(helmet());
   app.useGlobalFilters(new ProblemDetailsFilter());
+  // Drives OnModuleDestroy so the SQS loop stops and finishes the in-flight job (B5).
+  app.enableShutdownHooks();
 
   await app.listen(env.PORT);
 

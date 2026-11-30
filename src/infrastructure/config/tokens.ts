@@ -1,1 +1,2 @@
 export const APP_ENV_CONFIG = Symbol('APP_ENV_CONFIG');
+export const PROCESS_MESSAGE_HANDLER = Symbol('PROCESS_MESSAGE_HANDLER');
