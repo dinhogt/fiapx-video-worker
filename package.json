@@ -13,7 +13,7 @@
   "scripts": {
     "build": "yarn workspace @dinhogt/fiapx-contracts build && nest build",
     "start": "node dist/main.js",
-    "lint": "eslint .",
+    "lint": "yarn workspace @dinhogt/fiapx-contracts build && eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "depcruise": "depcruise src --config .dependency-cruiser.cjs",
@@ -63,5 +63,8 @@
     "ts-node": "^10.9.2",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.3"
+  },
+  "resolutions": {
+    "cross-spawn": "^7.1.2"
   }
 }
