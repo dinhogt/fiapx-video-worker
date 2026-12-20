@@ -1,4 +1,5 @@
 # video-worker (ADR-009, ADR-014, D34): pool spot dedicado, 1 job por pod, KEDA de 1 a 9.
+# Placeholders renderizados pelo CD: __IMAGE__, __IRSA_ARN__, __VIDEO_PROCESS_QUEUE_URL__.
 apiVersion: v1
 kind: ServiceAccount
 metadata:
@@ -32,13 +33,14 @@ spec:
         - name: worker
           image: __IMAGE__
           envFrom:
-            - configMapRef: { name: video-worker-config }
+            - configMapRef: { name: video-worker-config, optional: true }
             - secretRef: { name: video-worker-env }
           env:
-            - { name: WORKER_CONCURRENCY, value: '1' }
-            - { name: MAX_FRAMES, value: '3600' }
-            - { name: PROCESS_TIMEOUT_MS, value: '900000' }
-            - { name: WORK_ROOT, value: '/work' }
+            [
+              { name: WORKER_CONCURRENCY, value: '1' },
+              { name: MAX_FRAMES, value: '3600' },
+              { name: PROCESS_TIMEOUT_MS, value: '900000' },
+            ]
           resources:
             requests: { cpu: '1', memory: 1536Mi, ephemeral-storage: 3Gi }
             limits: { cpu: '2', memory: 3Gi, ephemeral-storage: 4Gi }
